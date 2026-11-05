@@ -1,5 +1,4 @@
 from __future__ import annotations
-from collections import defaultdict
 from collections.abc import Iterator
 from copy import deepcopy
 from fractions import Fraction
@@ -15,7 +14,7 @@ def assert_is_exponent(x: int):
 
 
 class Polynomial:
-    coeffs: defaultdict[int, Fraction]
+    coeffs: dict[int, Fraction]
 
     # ------------
     # Constructors
@@ -65,12 +64,11 @@ class Polynomial:
             # Handle the constant term case
             coeffs = {0: arg}
 
-        normalised_coeffs = {
+        self.coeffs = {
             exponent: Fraction(coeff)
             for exponent, coeff in coeffs.items()
             if exponent >= 0 and coeff != 0
         }
-        self.coeffs = defaultdict(Fraction, normalised_coeffs)
 
     @classmethod
     def zero(cls) -> Polynomial:
