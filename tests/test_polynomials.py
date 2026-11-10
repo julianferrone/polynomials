@@ -612,7 +612,7 @@ def test_eval_zero_is_constant(p):
 @given(nonzero_polynomial())
 def test_eval_one_is_sum_of_coefficients(p):
     lhs = p(1)
-    rhs = sum(p.coeffs.values())
+    rhs = sum(p.terms.values())
     assert lhs == rhs
 
 

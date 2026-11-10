@@ -14,7 +14,7 @@ def assert_is_exponent(x: int):
 
 
 class Polynomial:
-    coeffs: dict[int, Fraction]
+    terms: dict[int, Fraction]
 
     # ------------
     # Constructors
@@ -51,7 +51,7 @@ class Polynomial:
         arg = args[0] if len(args) == 1 else args
 
         if isinstance(arg, dict):
-            coeffs = arg
+            terms = arg
         elif isinstance(arg, (list, tuple)):
             # We need to iterate in reverse order so that users can
             # define the polynomials in standard form (i.e. highest
@@ -59,14 +59,14 @@ class Polynomial:
             #
             # >>> print(Polynomial(1, -2, 3))
             # x^2 - 2x + 3
-            coeffs = dict(enumerate(reversed(arg)))
+            terms = dict(enumerate(reversed(arg)))
         else:
             # Handle the constant term case
-            coeffs = {0: arg}
+            terms = {0: arg}
 
-        self.coeffs = {
+        self.terms = {
             exponent: Fraction(coeff)
-            for exponent, coeff in coeffs.items()
+            for exponent, coeff in terms.items()
             if exponent >= 0 and coeff != 0
         }
 
@@ -124,7 +124,7 @@ class Polynomial:
         return self.get(exponent)
 
     def get(self, exponent: int, default: Fraction = Fraction(0)) -> Fraction:
-        return self.coeffs.get(exponent, Fraction(0))
+        return self.terms.get(exponent, Fraction(0))
 
     def __setitem__(self, exponent: int, coeff: Fraction):
         """
@@ -136,9 +136,9 @@ class Polynomial:
         """
         assert_is_exponent(exponent)
         if coeff == 0:
-            self.coeffs.pop(exponent, 0)
+            self.terms.pop(exponent, 0)
         else:
-            self.coeffs[exponent] = coeff
+            self.terms[exponent] = coeff
 
     def __delitem__(self, exponent: int):
         """
@@ -148,12 +148,12 @@ class Polynomial:
             exponent (int): The exponent.
         """
         assert_is_exponent(exponent)
-        del self.coeffs[exponent]
+        del self.terms[exponent]
 
     def pop(self, exponent: int, default: Optional[Fraction] = None) -> Fraction:
         if default is None:
-            return self.coeffs.pop(exponent)
-        return self.coeffs.pop(exponent, default)
+            return self.terms.pop(exponent)
+        return self.terms.pop(exponent, default)
 
     def __iter__(self) -> Iterator[tuple[int, Fraction]]:
         """
@@ -164,10 +164,10 @@ class Polynomial:
             polynomial. Each term is a tuple of an exponent (int) and its
             associated coefficient (Fraction).
         """
-        yield from self.coeffs.items()
+        yield from self.terms.items()
 
     def __len__(self) -> int:
-        return len(self.coeffs)
+        return len(self.terms)
 
     def split(self, split_at: int) -> tuple[Polynomial, Polynomial]:
         """Splits a polynomial into lower and higher-degree parts.
@@ -207,12 +207,12 @@ class Polynomial:
             Polynomial: A new polynomial containing only terms whose exponents
             satisfy *start <= exponent < end*.
         """
-        coeffs = {
+        terms = {
             exponent: coeff
             for exponent, coeff in self
             if start <= exponent and exponent < end
         }
-        return Polynomial(coeffs)
+        return Polynomial(terms)
 
     # ------------------
     # Printing to String
@@ -257,7 +257,7 @@ class Polynomial:
         return s
 
     def __repr__(self):
-        return f"Polynomial({self.coeffs!r})"
+        return f"Polynomial({self.terms!r})"
 
     # ----------
     # Properties
@@ -269,7 +269,7 @@ class Polynomial:
     @property
     def is_zero(self) -> bool:
         """Whether the polynomial is the zero polynomial."""
-        return not self.coeffs
+        return not self.terms
 
     @property
     def is_constant(self) -> bool:
@@ -294,7 +294,7 @@ class Polynomial:
         # negative infinity, but this would require returning a float.
         if self.is_zero:
             return -1
-        return max(self.coeffs.keys())
+        return max(self.terms.keys())
 
     @property
     def leading_term(self) -> tuple[int, Fraction]:
@@ -327,7 +327,7 @@ class Polynomial:
         """
         if not isinstance(other, Polynomial):
             return False
-        return self.coeffs == other.coeffs
+        return self.terms == other.terms
 
     def __add__(self, other: Polynomial) -> Polynomial:
         """Add two polynomials together.
@@ -340,7 +340,7 @@ class Polynomial:
         """
         # Note: it would be great to just implement this with something like
         # a Counter, and then add them together:
-        # `coeffs = self.coeffs + exponent.coeffs`
+        # `terms = self.terms + exponent.terms`
         #
         # However, these operations on Counters exclude outputs with negative
         # counts. As per the docs on Counter objects:
